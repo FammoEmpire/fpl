@@ -12,8 +12,10 @@ async function init() {
         displayPlayers();
 
     } catch (error) {
+        console.error("FPL loading error:", error);
+
         container.textContent =
-            "Could not load FPL data. Please try again later.";
+            `Could not load players: ${error.message}`;
     }
 }
 

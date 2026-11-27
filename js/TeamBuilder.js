@@ -1,7 +1,23 @@
 import { getFPLData } from "./fpl.js";
 
-let MoneyLeft = 100;
-
 export function BuildTeam() {
-  const players = getAllPlayers();
+  let players = getAllPlayers();
+  const AllPlayers = players;
+
+  let MoneyLeft = 100;
+
+  const positions = {
+    def1: null,
+  };
+
+  const container.replaceChildren();
+
+  players.forEach(player => {
+      const price = player.price;
+      const pos = player.position;
+      const club = player.club;
+      const COP = player.chanceOfPlaying;
+
+      
+  });
 }

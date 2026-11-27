@@ -36,7 +36,7 @@ export async function getFPLData() {
         return playerMap;
 
     } catch (error) {
-        console.error("Failed to fetch FPL data:", error);
+        console.error("FPL API error:", error);
         throw error;
     }
 }

@@ -4,7 +4,7 @@ let playerMap = {};
 
 export async function getFPLData() {
     try {
-        const response = await fetch(`${BASE_URL}/bootstrap-static/`);
+        const response = await fetch(`${BASE_URL}/bootstrap-static/`, { credentials: "omit" });
 
         if (!response.ok) {
             throw new Error(`FPL API error: ${response.status}`);

@@ -1,4 +1,4 @@
-const BASE_URL = "https://fantasy.premierleague.com/api";
+const BASE_URL = "https://proxy.cors.dev/https://fantasy.premierleague.com/api";
 
 let playerMap = {};
 

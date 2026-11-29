@@ -1,7 +1,7 @@
 import { getFPLData } from "./fpl.js";
 
 const playersPerClub {
-    Ars: 0;
+    Ars: 0,
     Asv: 0,
     Bom: 0,
     Bre: 0,
@@ -72,18 +72,18 @@ function addToArray(addArray, toArray) {
 }
 
 function findClubs(players) {
-  const PPG = playersPerClub;
+  const PPC = playersPerClub;
   
   players.forEach(player => {
     const pc = player.club;
     const key = clubNames[pc];
 
     if (key) {
-      PPG[key]++;
+      PPC[key]++;
     }
     
   });
-  return PPG;
+  return PPC;
 }
 
 export function BuildTeam() {
@@ -104,17 +104,24 @@ export function BuildTeam() {
   const mids = [b, b2, b3, b4, b5];
   const defs = [b, b2, b3, b4, b5];
   const gks = [b, b2, b3, b4, b5];
+  const players = [];
 
   players.forEach(player => {
+      players = addToArray(atts, players);
+      players = addToArray(mids, players);
+      players = addToArray(defs, players);
+      players = addToArray(gks, players);
       
-      const PPG = findClubs(players);
-    
+      const PPC = findClubs(players);
+      
       const price = player.price;
       const pos = player.position;
       const club = player.club;
       const COP = player.chanceOfPlaying;
       const tp = player.totalPoints;
       const gp = player.gamesPlayed;
+      const club = clubNames[club];
+      const PFC = PPC[key];
 
       if (pos == "Forward") {
           b = atts[0];
@@ -124,32 +131,36 @@ export function BuildTeam() {
           b5 = atts[4];
 
           if (gp < 4) {
-            continue;
+            return;
+          }
+
+          if (PFC > 3) {
+              return;
           }
 
           if (COP == null) {
-            continue;
+            return;
           }
 
           if (COP < 74) {
-            continue;
+            return;
           }
         
           if (b == null) {
               b = player;
-              continue;
+              return;
           }  else if (b2 == null) {
               b2 = player;
-              continue;
+              return;
           } else if (b3 == null) {
               b3 = player;
-              continue;
+              return;
           } else if (b4 == null) {
               b4 = player;
-              continue;
+              return;
           } else if (b5 == null) {
               b5 = player;
-              continue;
+              return;
           }
 
           if (tp > b.totalPoints) {
@@ -175,9 +186,9 @@ export function BuildTeam() {
           } 
           atts.length = 0;
           atts.push(b, b2, b3, b4, b5);
-      } 
-
-    if (pos == "Midfielder") {
+          return;
+          
+      } else if (pos == "Midfielder") {
           b = mids[0];
           b2 = mids[1];
           b3 = mids[2];
@@ -185,32 +196,36 @@ export function BuildTeam() {
           b5 = mids[4];
 
           if (gp < 4) {
-            continue;
+            return;
+          }
+
+          if (PFC > 3) {
+              return;
           }
 
           if (COP == null) {
-            continue;
+            return;
           }
 
           if (COP < 74) {
-            continue;
+            return;
           }
         
           if (b == null) {
               b = player;
-              continue;
+              return;
           }  else if (b2 == null) {
               b2 = player;
-              continue;
+              return;
           } else if (b3 == null) {
               b3 = player;
-              continue;
+              return;
           } else if (b4 == null) {
               b4 = player;
-              continue;
+              return;
           } else if (b5 == null) {
               b5 = player;
-              continue;
+              return;
           }
 
           if (tp > b.totalPoints) {
@@ -236,8 +251,138 @@ export function BuildTeam() {
           } 
           mids.length = 0;
           mids.push(b, b2, b3, b4, b5);
-      }
+          return;
+          
+      } else if (pos == "Defender") {
+          b = defs[0];
+          b2 = defs[1];
+          b3 = defs[2];
+          b4 = defs[3];
+          b5 = defs[4];
 
+          if (gp < 4) {
+            return;
+          }
+
+          if (PFC > 3) {
+              return;
+          }
+
+          if (COP == null) {
+            return;
+          }
+
+          if (COP < 74) {
+            return;
+          }
+        
+          if (b == null) {
+              b = player;
+              return;
+          }  else if (b2 == null) {
+              b2 = player;
+              return;
+          } else if (b3 == null) {
+              b3 = player;
+              return;
+          } else if (b4 == null) {
+              b4 = player;
+              return;
+          } else if (b5 == null) {
+              b5 = player;
+              return;
+          }
+
+          if (tp > b.totalPoints) {
+            b5 = b4;
+            b4 = b3;
+            b3 = b2;
+            b2 = b;
+            b = player;
+          } else if (tp > b2.totalPoints) {
+            b5 = b4;
+            b4 = b3;
+            b3 = b2;
+            b2 = player;
+          } else if (tp > b3.totalPoints) {
+            b5 = b4;
+            b4 = b3;
+            b3 = player;
+          } else if (tp > b4.totalPoints) {
+            b5 = b4;
+            b4 = player;
+          } else if (tp > b5.totalPoints) {
+            b5 = player;
+          } 
+          defs.length = 0;
+          defs.push(b, b2, b3, b4, b5);
+          return;
+          
+      } else if (pos == "Goalkeeper") {
+          b = gks[0];
+          b2 = gks[1];
+          b3 = gks[2];
+          b4 = gks[3];
+          b5 = gks[4];
+
+          if (gp < 4) {
+            return;
+          }
+
+          if (PFC > 3) {
+              return;
+          }
+
+          if (COP == null) {
+            return;
+          }
+
+          if (COP < 74) {
+            return;
+          }
+        
+          if (b == null) {
+              b = player;
+              return;
+          }  else if (b2 == null) {
+              b2 = player;
+              return;
+          } else if (b3 == null) {
+              b3 = player;
+              return;
+          } else if (b4 == null) {
+              b4 = player;
+              return;
+          } else if (b5 == null) {
+              b5 = player;
+              return;
+          }
+
+          if (tp > b.totalPoints) {
+            b5 = b4;
+            b4 = b3;
+            b3 = b2;
+            b2 = b;
+            b = player;
+          } else if (tp > b2.totalPoints) {
+            b5 = b4;
+            b4 = b3;
+            b3 = b2;
+            b2 = player;
+          } else if (tp > b3.totalPoints) {
+            b5 = b4;
+            b4 = b3;
+            b3 = player;
+          } else if (tp > b4.totalPoints) {
+            b5 = b4;
+            b4 = player;
+          } else if (tp > b5.totalPoints) {
+            b5 = player;
+          } 
+          gks.length = 0;
+          gks.push(b, b2, b3, b4, b5);
+          return;
+      } 
       
   });
 }

@@ -119,7 +119,7 @@ export function BuildTeam() {
   const mids = [b, b2, b3, b4, b5];
   const defs = [b, b2, b3, b4, b5];
   const gks = [b, b2, b3, b4, b5];
-  const players = [];
+  let players = [];
   let counter = 0;
   let ML = 100;
 
@@ -131,9 +131,9 @@ export function BuildTeam() {
       players = addToArray(defs, players);
       players = addToArray(gks, players);
       
-      const PPC = findClubs(players);
+      let PPC = findClubs(players);
       
-      const money = findPrice(players);
+      let money = findPrice(players);
       if (counter !== 0) {
           if (counter % 5 === 0) {
               ML = 100 - money;

@@ -81,6 +81,9 @@ function findClubs(players) {
   const PPC = playersPerClub;
   
   players.forEach(player => {
+    if (player == null) {
+        return;
+    }
     player = getPlayerId(player);
     const pc = PS[player].club;
     const key = clubNames[pc];

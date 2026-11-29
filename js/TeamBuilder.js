@@ -85,6 +85,9 @@ function findClubs(players) {
         return;
     }
     player = getPlayerId(player);
+    if (player == -1) {
+        return;
+    }
     const pc = PS[player].club;
     const key = clubNames[pc];
 
@@ -104,6 +107,9 @@ function findPrice(players) {
             return;
         }
         player = getPlayerId(player);
+        if (player == -1) {
+            return;
+        }
         const playerPrice = PS[player].price;
 
         totPrice = totPrice + playerPrice;
@@ -156,6 +162,10 @@ export function BuildTeam() {
       } catch {
           return;
       }
+      if (playerID == -1) {
+          return;
+      }
+      
       const price = PS[playerID].price;
       const pos = PS[playerID].position;
       const club = PS[playerID].club;

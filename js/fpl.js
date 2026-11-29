@@ -48,7 +48,7 @@ export function getAllPlayers() {
 // Get ID of a player
 export function getPlayerId(playerName) {
     if (typeof playerName !== "string") {
-        return;
+        return -1;
     }
     const player = Object.values(playerMap).find(
         p => p.name.toLowerCase() === playerName.toLowerCase()

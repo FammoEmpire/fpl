@@ -108,8 +108,6 @@ export function BuildTeam() {
 
   let MoneyLeft = 100;
 
-  const container.replaceChildren();
-
   let b = null;
   let b2 = null;
   let b3 = null;

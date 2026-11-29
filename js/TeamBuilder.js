@@ -1,12 +1,52 @@
 import { getFPLData } from "./fpl.js";
 
-export function BuildTeam() {
-  let players = getAllPlayers();
-  const AllPlayers = players;
+const playersPerClub {
+    Ars: 0;
+    Asv: 0,
+    Bom: 0,
+    Bre: 0,
+    Bri: 0,
+    Bur: 0,
+    Che: 0,
+    Cry: 0,
+    Eve: 0,
+    Ful: 0,
+    Lee: 0,
+    Liv: 0,
+    ManC: 0,
+    ManU: 0,
+    New: 0,
+    Not: 0,
+    Sun: 0,
+    Tot: 0,
+    Wes: 0,
+    Wol: 0
+};
 
-  let MoneyLeft = 100;
+const clubNames = {
+    "Arsenal": "Ars",
+    "Aston Villa": "Asv",
+    "Bournemouth": "Bom",
+    "Brentford": "Bre",
+    "Brighton": "Bri",
+    "Burnley": "Bur",
+    "Chelsea": "Che",
+    "Crystal Palace": "Cry",
+    "Everton": "Eve",
+    "Fulham": "Ful",
+    "Leeds": "Lee",
+    "Liverpool": "Liv",
+    "Manchester City": "ManC",
+    "Manchester United": "ManU",
+    "Newcastle": "New",
+    "Nottingham Forest": "Not",
+    "Sunderland": "Sun",
+    "Tottenham": "Tot",
+    "West Ham": "Wes",
+    "Wolves": "Wol"
+};
 
-  const positions = {
+const positions = {
     gk1: null,
     gk2: null,
     def1: null,
@@ -22,7 +62,35 @@ export function BuildTeam() {
     att1: null,
     att2: null,
     att3: null
-  };
+};
+
+function addToArray(addArray, toArray) {
+  addArray.forEach(key => {
+    toArray.push(key);
+  });
+  return toArray;
+}
+
+function findClubs(players) {
+  const PPG = playersPerClub;
+  
+  players.forEach(player => {
+    const pc = player.club;
+    const key = clubNames[pc];
+
+    if (key) {
+      PPG[key]++;
+    }
+    
+  });
+  return PPG;
+}
+
+export function BuildTeam() {
+  let players = getAllPlayers();
+  const AllPlayers = players;
+
+  let MoneyLeft = 100;
 
   const container.replaceChildren();
 
@@ -38,6 +106,9 @@ export function BuildTeam() {
   const gks = [b, b2, b3, b4, b5];
 
   players.forEach(player => {
+      
+      const PPG = findClubs(players);
+    
       const price = player.price;
       const pos = player.position;
       const club = player.club;
@@ -46,13 +117,21 @@ export function BuildTeam() {
       const gp = player.gamesPlayed;
 
       if (pos == "Forward") {
-          b = att[0];
-          b2 = att[1];
-          b3 = att[2];
-          b4 = att[3];
-          b5 = att[4];
+          b = atts[0];
+          b2 = atts[1];
+          b3 = atts[2];
+          b4 = atts[3];
+          b5 = atts[4];
 
           if (gp < 4) {
+            continue;
+          }
+
+          if (COP == null) {
+            continue;
+          }
+
+          if (COP < 74) {
             continue;
           }
         
@@ -98,11 +177,22 @@ export function BuildTeam() {
           atts.push(b, b2, b3, b4, b5);
       } 
 
-      
-
-      if (pos == "Forward") {
+    if (pos == "Midfielder") {
+          b = mids[0];
+          b2 = mids[1];
+          b3 = mids[2];
+          b4 = mids[3];
+          b5 = mids[4];
 
           if (gp < 4) {
+            continue;
+          }
+
+          if (COP == null) {
+            continue;
+          }
+
+          if (COP < 74) {
             continue;
           }
         
@@ -144,8 +234,8 @@ export function BuildTeam() {
           } else if (tp > b5.totalPoints) {
             b5 = player;
           } 
-          
-        
+          mids.length = 0;
+          mids.push(b, b2, b3, b4, b5);
       }
 
       

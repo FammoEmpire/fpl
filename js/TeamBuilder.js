@@ -125,6 +125,10 @@ export function BuildTeam() {
   let ML = 100;
 
   Allplayers.forEach(player => {
+      if (player == null) {
+          return;
+      }
+      
       counter++;
       players.length = 0;
       players = addToArray(atts, players);

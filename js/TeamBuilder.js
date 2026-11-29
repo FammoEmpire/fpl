@@ -1,5 +1,4 @@
-import { getFPLData } from "./fpl.js";
-import { getAllPlayers } from "./fpl.js";
+import { getFPLData, getAllPlayers, getPlayerId } from "./fpl.js";
 
 const playersPerClub {
     Ars: 0,
@@ -65,6 +64,8 @@ const positions = {
     att3: null
 };
 
+const PS = await getFPLData();  
+
 function addToArray(addArray, toArray) {
   addArray.forEach(key => {
     toArray.push(key);
@@ -76,7 +77,8 @@ function findClubs(players) {
   const PPC = playersPerClub;
   
   players.forEach(player => {
-    const pc = player.club;
+    player = getPlayerId(player);
+    const pc = PS[player].club;
     const key = clubNames[pc];
 
     if (key) {
@@ -91,7 +93,8 @@ function findPrice(players) {
     const totPrice = 0;
 
     players.forEach(player => {
-        const playerPrice = player.price;
+        player = getPlayerId(player);
+        const playerPrice = PS[player].price;
 
         totPrice = totPrice + playerPrice;
     });
@@ -100,7 +103,6 @@ function findPrice(players) {
 
 export function BuildTeam() {
   const Allplayers = getAllPlayers();
-  const PS = getFPLData();  
 
   let MoneyLeft = 100;
 
@@ -129,13 +131,13 @@ export function BuildTeam() {
       const money = findPrice(players);
       const ML = 100 - money;
       
-      const playerID = 
-      const price = PS[player].price;
-      const pos = player.position;
-      const club = player.club;
-      const COP = player.chanceOfPlaying;
-      const tp = player.totalPoints;
-      const gp = player.gamesPlayed;
+      const playerID = getPlayerId(player);
+      const price = PS[playerID].price;
+      const pos = PS[playerID].position;
+      const club = PS[playerID].club;
+      const COP = PS[playerID].chanceOfPlaying;
+      const tp = PS[playerID].totalPoints;
+      const gp = PS[playerID].gamesPlayed;
       const club = clubNames[club];
       const PFC = PPC[key];
 
@@ -219,6 +221,10 @@ export function BuildTeam() {
             return;
           }
 
+          if (price > ML) {
+              return;
+          }
+
           if (PFC > 3) {
               return;
           }
@@ -284,6 +290,10 @@ export function BuildTeam() {
             return;
           }
 
+          if (price > ML) {
+              return;
+          }
+
           if (PFC > 3) {
               return;
           }
@@ -347,6 +357,10 @@ export function BuildTeam() {
 
           if (gp < 4) {
             return;
+          }
+
+          if (price > ML) {
+              return;
           }
 
           if (PFC > 3) {

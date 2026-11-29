@@ -45,6 +45,14 @@ export async function getFPLData() {
 export function getAllPlayers() {
     return Object.values(playerMap);
 }
+// Get ID of a player
+export function getPlayerId(playerName) {
+    const player = Object.values(playerMap).find(
+        p => p.name.toLowerCase() === playerName.toLowerCase()
+    );
+
+    return player ? player.id : null;
+}
 
 // Get one player by ID
 export function getPlayer(id) {

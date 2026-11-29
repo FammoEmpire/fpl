@@ -2,26 +2,26 @@ import { getFPLData, getAllPlayers, getPlayerId } from "./fpl.js";
 import { displayPlayers } from "./players.js";
 
 const playersPerClub {
-    Ars: 0,
-    Asv: 0,
-    Bom: 0,
-    Bre: 0,
-    Bri: 0,
-    Bur: 0,
-    Che: 0,
-    Cry: 0,
-    Eve: 0,
-    Ful: 0,
-    Lee: 0,
-    Liv: 0,
-    ManC: 0,
-    ManU: 0,
-    New: 0,
-    Not: 0,
-    Sun: 0,
-    Tot: 0,
-    Wes: 0,
-    Wol: 0
+    "Ars": 0,
+    "Asv": 0,
+    "Bom": 0,
+    "Bre": 0,
+    "Bri": 0,
+    "Bur": 0,
+    "Che": 0,
+    "Cry": 0,
+    "Eve": 0,
+    "Ful": 0,
+    "Lee": 0,
+    "Liv": 0,
+    "ManC": 0,
+    "ManU": 0,
+    "New": 0,
+    "Not": 0,
+    "Sun": 0,
+    "Tot": 0,
+    "Wes": 0,
+    "Wol": 0
 };
 
 const clubNames = {

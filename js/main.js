@@ -1,5 +1,5 @@
 import { getFPLData } from "./fpl.js";
-import { displayPlayers } from "./players.js";
+import { BuildTeam } from "./TeamBuilder.js";
 
 async function init() {
     const container = document.getElementById("playerList");
@@ -9,7 +9,7 @@ async function init() {
 
         await getFPLData();
 
-        displayPlayers();
+        BuildTeam();
 
     } catch (error) {
         console.error("FPL loading error:", error);

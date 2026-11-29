@@ -81,7 +81,7 @@ function findClubs(players) {
   const PPC = playersPerClub;
   
   players.forEach(player => {
-    if (player == null) {
+    if (typeof player !== "string") {
         return;
     }
     player = getPlayerId(player);
@@ -100,7 +100,7 @@ function findPrice(players) {
     const totPrice = 0;
 
     players.forEach(player => {
-        if (player == null) {
+        if (typeof player !== "string") {
             return;
         }
         player = getPlayerId(player);
@@ -131,7 +131,7 @@ export function BuildTeam() {
   let ML = 100;
 
   Allplayers.forEach(player => {
-      if (player == null) {
+      if (typeof player !== "string") {
           return;
       }
       
@@ -151,8 +151,11 @@ export function BuildTeam() {
           }
       }
       
-      
-      const playerID = getPlayerId(player);
+      try {
+          const playerID = getPlayerId(player);
+      } catch {
+          return;
+      }
       const price = PS[playerID].price;
       const pos = PS[playerID].position;
       const club = PS[playerID].club;

@@ -1,9 +1,9 @@
 import { getAllPlayers } from "./fpl.js";
 
-export function displayPlayers() {
+export function displayPlayers(team) {
     const container = document.getElementById("playerList");
 
-    const players = getAllPlayers();
+    const players = team;
 
     container.replaceChildren();
 

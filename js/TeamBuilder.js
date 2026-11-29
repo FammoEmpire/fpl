@@ -147,8 +147,8 @@ export function BuildTeam() {
       const COP = PS[playerID].chanceOfPlaying;
       const tp = PS[playerID].totalPoints;
       const gp = PS[playerID].gamesPlayed;
-      const club = clubNames[club];
-      const PFC = PPC[key];
+      const keyClub = clubNames[club];
+      const PFC = PPC[keyClub];
 
       if (pos == "Forward") {
           b = atts[0];

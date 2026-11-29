@@ -1,7 +1,7 @@
 import { getFPLData, getAllPlayers, getPlayerId } from "./fpl.js";
 import { displayPlayers } from "./players.js";
 
-//players u courrently have from each club
+//how many players you courrently have from each club
 let playersPerClub = {
     "Ars": 0,
     "Asv": 0,

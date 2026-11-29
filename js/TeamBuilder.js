@@ -1,7 +1,7 @@
 import { getFPLData, getAllPlayers, getPlayerId } from "./fpl.js";
 import { displayPlayers } from "./players.js";
 
-let playersPerClub {
+let playersPerClub = {
     "Ars": 0,
     "Asv": 0,
     "Bom": 0,

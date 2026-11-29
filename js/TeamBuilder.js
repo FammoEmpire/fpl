@@ -1,4 +1,5 @@
 import { getFPLData } from "./fpl.js";
+import { getAllPlayers } from "./fpl.js";
 
 const playersPerClub {
     Ars: 0,
@@ -86,9 +87,20 @@ function findClubs(players) {
   return PPC;
 }
 
+function findPrice(players) {
+    const totPrice = 0;
+
+    players.forEach(player => {
+        const playerPrice = player.price;
+
+        totPrice = totPrice + playerPrice;
+    });
+    return totPrice;
+}
+
 export function BuildTeam() {
-  let players = getAllPlayers();
-  const AllPlayers = players;
+  const Allplayers = getAllPlayers();
+  const PS = getFPLData();  
 
   let MoneyLeft = 100;
 
@@ -106,15 +118,19 @@ export function BuildTeam() {
   const gks = [b, b2, b3, b4, b5];
   const players = [];
 
-  players.forEach(player => {
+  Allplayers.forEach(player => {
+      players.length = 0;
       players = addToArray(atts, players);
       players = addToArray(mids, players);
       players = addToArray(defs, players);
       players = addToArray(gks, players);
       
       const PPC = findClubs(players);
+      const money = findPrice(players);
+      const ML = 100 - money;
       
-      const price = player.price;
+      const playerID = 
+      const price = PS[player].price;
       const pos = player.position;
       const club = player.club;
       const COP = player.chanceOfPlaying;
@@ -132,6 +148,10 @@ export function BuildTeam() {
 
           if (gp < 4) {
             return;
+          }
+
+          if (price > ML) {
+              return;
           }
 
           if (PFC > 3) {
@@ -385,4 +405,6 @@ export function BuildTeam() {
       } 
       
   });
+
+    
 }

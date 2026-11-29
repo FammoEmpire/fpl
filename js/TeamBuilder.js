@@ -49,7 +49,7 @@ const clubNames = {
     "Wolves": "Wol"
 };
 
-//
+//different positions, gona get used leter
 let positions = {
     gk1: null,
     gk2: null,

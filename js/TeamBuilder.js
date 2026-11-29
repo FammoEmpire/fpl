@@ -25,7 +25,7 @@ let playersPerClub = {
     "Wol": 0
 };
 
-//club names accosiated to their abriviations for functions
+//club names associated to their abriviations for functions
 const clubNames = {
     "Arsenal": "Ars",
     "Aston Villa": "Asv",

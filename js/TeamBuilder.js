@@ -78,42 +78,42 @@ function addToArray(addArray, toArray) {
 }
 
 function findClubs(players) {
-  const PPC = playersPerClub;
-  
-  players.forEach(player => {
-    if (typeof player !== "string") {
-        return;
-    }
-    player = getPlayerId(player);
-    if (player == -1) {
-        return;
-    }
-    const pc = PS[player].club;
-    const key = clubNames[pc];
+    const PPC = { ...playersPerClub };
 
-    if (key) {
-      PPC[key]++;
-    }
-    
-  });
-  return PPC;
+    players.forEach(playerName => {
+        if (typeof playerName !== "string") return;
+
+        const playerID = getPlayerId(playerName);
+        if (playerID == null) return;
+
+        const player = PS[playerID];
+        if (!player) return;
+
+        const key = clubNames[player.club];
+
+        if (key && PPC[key] !== undefined) {
+            PPC[key]++;
+        }
+    });
+
+    return PPC;
 }
 
 function findPrice(players) {
-    const totPrice = 0;
+    let totPrice = 0;
 
-    players.forEach(player => {
-        if (typeof player !== "string") {
-            return;
-        }
-        player = getPlayerId(player);
-        if (player == -1) {
-            return;
-        }
-        const playerPrice = PS[player].price;
+    players.forEach(playerName => {
+        if (typeof playerName !== "string") return;
 
-        totPrice = totPrice + playerPrice;
+        const playerID = getPlayerId(playerName);
+        if (playerID == null) return;
+
+        const player = PS[playerID];
+        if (!player) return;
+
+        totPrice += player.price;
     });
+
     return totPrice;
 }
 

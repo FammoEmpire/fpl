@@ -49,6 +49,7 @@ const clubNames = {
     "Wolves": "Wol"
 };
 
+//
 let positions = {
     gk1: null,
     gk2: null,

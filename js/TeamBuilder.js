@@ -1,4 +1,5 @@
 import { getFPLData, getAllPlayers, getPlayerId } from "./fpl.js";
+import { displayPlayers } from "./players.js";
 
 const playersPerClub {
     Ars: 0,
@@ -119,8 +120,11 @@ export function BuildTeam() {
   const defs = [b, b2, b3, b4, b5];
   const gks = [b, b2, b3, b4, b5];
   const players = [];
+  let counter = 0;
+  let ML = 100;
 
   Allplayers.forEach(player => {
+      counter++;
       players.length = 0;
       players = addToArray(atts, players);
       players = addToArray(mids, players);
@@ -128,8 +132,14 @@ export function BuildTeam() {
       players = addToArray(gks, players);
       
       const PPC = findClubs(players);
+      
       const money = findPrice(players);
-      const ML = 100 - money;
+      if (counter !== 0) {
+          if (counter % 5 === 0) {
+              ML = 100 - money;
+          }
+      }
+      
       
       const playerID = getPlayerId(player);
       const price = PS[playerID].price;
@@ -419,6 +429,12 @@ export function BuildTeam() {
       } 
       
   });
+ players.length = 0;
+ players = addToArray(atts, players);
+ players = addToArray(mids, players);
+ players = addToArray(defs, players);
+ players = addToArray(gks, players);
 
+ displayPlayers(players);
     
 }

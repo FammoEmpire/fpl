@@ -100,6 +100,9 @@ function findPrice(players) {
     const totPrice = 0;
 
     players.forEach(player => {
+        if (player == null) {
+            return;
+        }
         player = getPlayerId(player);
         const playerPrice = PS[player].price;
 

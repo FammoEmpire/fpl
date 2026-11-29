@@ -157,14 +157,11 @@ export function BuildTeam() {
           }
       }
       
-      try {
-          const playerID = getPlayerId(player);
-      } catch {
-          return;
-      }
-      if (playerID == -1) {
-          return;
-      }
+      const playerID = getPlayerId(player);
+
+    if (playerID == null || !PS[playerID]) {
+        return;
+    }
       
       const price = PS[playerID].price;
       const pos = PS[playerID].position;
@@ -175,7 +172,7 @@ export function BuildTeam() {
       const keyClub = clubNames[club];
       const PFC = PPC[keyClub];
 
-      if (pos == "Forward") {
+      if (pos === 4) {
           b = atts[0];
           b2 = atts[1];
           b3 = atts[2];
@@ -218,8 +215,9 @@ export function BuildTeam() {
               b5 = player;
               return;
           }
+          const selectedPlayer = PS[getPlayerId(b)];
 
-          if (tp > b.totalPoints) {
+          if (tp > selectedPlayer.totalPoints) {
             b5 = b4;
             b4 = b3;
             b3 = b2;
@@ -244,7 +242,7 @@ export function BuildTeam() {
           atts.push(b, b2, b3, b4, b5);
           return;
           
-      } else if (pos == "Midfielder") {
+      } else if (pos === 3) {
           b = mids[0];
           b2 = mids[1];
           b3 = mids[2];
@@ -313,7 +311,7 @@ export function BuildTeam() {
           mids.push(b, b2, b3, b4, b5);
           return;
           
-      } else if (pos == "Defender") {
+      } else if (pos === 2) {
           b = defs[0];
           b2 = defs[1];
           b3 = defs[2];
@@ -382,7 +380,7 @@ export function BuildTeam() {
           defs.push(b, b2, b3, b4, b5);
           return;
           
-      } else if (pos == "Goalkeeper") {
+      } else if (pos === 1) {
           b = gks[0];
           b2 = gks[1];
           b3 = gks[2];

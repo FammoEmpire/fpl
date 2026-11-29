@@ -1,7 +1,7 @@
 import { getFPLData, getAllPlayers, getPlayerId } from "./fpl.js";
 import { displayPlayers } from "./players.js";
 
-const playersPerClub {
+let playersPerClub {
     "Ars": 0,
     "Asv": 0,
     "Bom": 0,
@@ -47,7 +47,7 @@ const clubNames = {
     "Wolves": "Wol"
 };
 
-const positions = {
+let positions = {
     gk1: null,
     gk2: null,
     def1: null,

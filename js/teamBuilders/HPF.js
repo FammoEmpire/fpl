@@ -1,3 +1,4 @@
+//this teambuilder builds an squad prioterising the players with the highest points first, HPF (greedy).
 import { getFPLData, getAllPlayers, getPlayerId } from "./fpl.js";
 import { displayPlayers } from "./players.js";
 

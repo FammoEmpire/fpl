@@ -68,8 +68,6 @@ let positions = {
     att3: null
 };
 
-await getFPLData();
-
 export function BuildTeam() {
     const Allplayers = getAllPlayers();
 

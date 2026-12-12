@@ -14,12 +14,12 @@ export function renderSquads(squads) {
 
     squads.forEach((squad, index) => {
         const panel = document.createElement("section");
-        panel.className = "squad-panel";
+        panel.className = "squad-panel is-collapsed";
 
         const button = document.createElement("button");
         button.className = "squad-toggle";
         button.type = "button";
-        button.setAttribute("aria-expanded", "true");
+        button.setAttribute("aria-expanded", "false");
 
         const label = document.createElement("span");
         label.className = "squad-toggle-label";

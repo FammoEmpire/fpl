@@ -1,0 +1,132 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    padding: 30px;
+    margin: 0;
+    color: #20242a;
+}
+
+h1 {
+    margin: 0 0 24px;
+}
+
+#playerList {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 1100px;
+}
+
+/* One independently expandable section per generated squad. */
+.squad-panel {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.squad-toggle {
+    width: 100%;
+    border: 0;
+    padding: 18px 22px;
+    background: #fff;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.squad-toggle:hover {
+    background: #f8fafc;
+}
+
+.squad-toggle:focus-visible {
+    outline: 3px solid #3786d8;
+    outline-offset: -3px;
+}
+
+.squad-toggle-label {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.squad-count {
+    color: #707782;
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+.squad-chevron {
+    flex: 0 0 auto;
+    font-size: 1.1rem;
+    transition: transform 220ms ease;
+}
+
+.squad-panel.is-collapsed .squad-chevron {
+    transform: rotate(-90deg);
+}
+
+/* Grid-row animation lets the squad slide smoothly open and closed. */
+.squad-content {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 260ms ease;
+}
+
+.squad-panel.is-collapsed .squad-content {
+    grid-template-rows: 0fr;
+}
+
+.squad-content-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.squad-player-grid {
+    padding: 0 18px 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 12px;
+}
+
+.player-card {
+    background: #f7f8fa;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid #e8ebef;
+}
+
+.player-card h3 {
+    margin: 0 0 9px;
+    font-size: 1rem;
+}
+
+.player-card p {
+    margin: 5px 0 0;
+    color: #626b76;
+    font-size: 0.9rem;
+}
+
+.squad-empty {
+    padding: 0 22px 18px;
+    color: #707782;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .squad-content,
+    .squad-chevron {
+        transition: none;
+    }
+}

@@ -1,5 +1,5 @@
 import { getFPLData } from "./fpl.js";
-import { BuildTeam } from "./TeamBuilder.js";
+import { BuildTeam } from "./teamBuilder/HPF.js";
 
 async function init() {
     const container = document.getElementById("playerList");

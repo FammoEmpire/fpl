@@ -69,7 +69,7 @@ let positions = {
     att3: null
 };
 
-export function BuildTeam() {
+export function BuildTeamHPF() {
     const Allplayers = getAllPlayers();
 
     const positionLimits = {

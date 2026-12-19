@@ -246,11 +246,16 @@ export async function getFPLData() {
                 gamesPlayed: player.starts + player.sub_appearances,
                 chanceOfPlaying: player.chance_of_playing_next_round,
                 price: player.now_cost / 10,
-                position: player.element_type
+                position: player.element_type,
+                last3Points: 0,
+                last3Gameweeks: [],
             };
         });
 
-        await loadFixtureData(teams);
+        await Promise.all([
+            loadFixtureData(teams),
+            loadLastThreeGameweekPoints(data.events ?? [])
+        ]);
 
         return playerMap;
 

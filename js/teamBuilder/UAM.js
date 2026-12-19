@@ -52,6 +52,11 @@ function isEligible(player) {
          player.chanceOfPlaying >= 74);
 }
 
+const allPlayers = getAllPlayers();
+
+console.log("UAM total players received:", allPlayers.length);
+console.log("UAM sample player data:", allPlayers.slice(0, 3));
+
 const players = getAllPlayers().filter(isEligible);
 
 console.log("UAM eligible players by position:", {

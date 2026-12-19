@@ -64,6 +64,9 @@ function finalScore(state) {
 export function BuildTeamUAM(getAllPlayers) {
     const players = getAllPlayers().filter(isEligible);
 
+    console.log("UAM received:", getAllPlayers.length);
+    console.log("UAM eligible:", players.length);
+
     const byPosition = new Map();
 
     for (const position of [1, 2, 3, 4]) {

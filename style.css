@@ -102,7 +102,7 @@ h1 {
 }
 
 .player-card {
-    background: #232b82;
+    background: #172082;
     padding: 16px;
     border-radius: 10px;
     border: 1px solid #080712;
@@ -115,7 +115,7 @@ h1 {
 
 .player-card p {
     margin: 5px 0 0;
-    color: #252a30;
+    color: #1d2024;
     font-size: 0.9rem;
 }
 

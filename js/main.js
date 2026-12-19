@@ -1,6 +1,7 @@
 import { getFPLData, getAllPlayers } from "./fpl.js";
 import { BuildTeamHPF } from "./teamBuilder/HPF.js";
 import { BuildTeamUAM } from "./teamBuilder/UAM.js";
+import { BuildTeamMP } from "./teamBuilder/MP.js";
 import { renderSquads } from "./players.js";
 
 async function init() {
@@ -19,6 +20,9 @@ async function init() {
         const uamPlayers = BuildTeamUAM(getAllPlayers());
         console.log("UAM selected:", uamPlayers.length);
 
+        const mpPlayers = BuildTeamMP(getAllPlayers());
+        console.log("MP selected:", mpPlayers.length);
+
         const squads = [
             {
                 type: "HPF",
@@ -29,6 +33,11 @@ async function init() {
                 type: "UAM",
                 name: "Use All Money (UAM)",
                 players: uamPlayers
+            },
+            {
+                type: "MP",
+                name: "Maximum Points (MP)",
+                players: mpPlayers
             }
         ];
 

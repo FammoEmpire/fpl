@@ -1,16 +1,12 @@
+
 /**
- * Renders one or more squads. Each squad gets its own expandable header,
- * so adding another team-building algorithm only requires adding another
- * squad object to the array passed to renderSquads().
- *
- * Expected shape:
- * [
- *   { type: "HPF", name: "Highest Points First", players: [...] }
- * ]
+ * Renders one or more expandable squads with summary statistics.
  */
 export function renderSquads(squads) {
     const container = document.getElementById("playerList");
     container.replaceChildren();
+
+    const BUDGET = 100;
 
     squads.forEach((squad, index) => {
         const panel = document.createElement("section");
@@ -25,15 +21,46 @@ export function renderSquads(squads) {
         label.className = "squad-toggle-label";
 
         const title = document.createElement("span");
-        title.textContent = squad.name || squad.type || `Squad ${index + 1}`;
+        title.className = "squad-title";
+        title.textContent =
+            squad.name || squad.type || `Squad ${index + 1}`;
 
-        const count = document.createElement("span");
-        count.className = "squad-count";
-        const budget = squad.budget ?? 100;
-        const spent = squad.players.reduce((total, player) => total + player.price, 0);
-        count.textContent = `${squad.players.length} players · £${spent.toFixed(1)}m / £${budget.toFixed(1)}m`;
+        const stats = document.createElement("span");
+        stats.className = "squad-stats";
 
-        label.append(title, count);
+        const budget = squad.budget ?? BUDGET;
+        const players = squad.players ?? [];
+
+        const spent = players.reduce(
+            (total, player) => total + player.price, 0
+        );
+
+        const remaining = budget - spent;
+
+        const points = players.reduce(
+            (total, player) => total + player.totalPoints, 0
+        );
+
+        const playerCount = `${players.length}/15 players`;
+        const costText = `£${spent.toFixed(1)}m spent`;
+        const remainingText = `£${remaining.toFixed(1)}m remaining`;
+        const pointsText = `${points} points`;
+
+        const statsItems = [
+            playerCount,
+            costText,
+            remainingText,
+            pointsText
+        ];
+
+        statsItems.forEach(text => {
+            const item = document.createElement("span");
+            item.className = "squad-stat";
+            item.textContent = text;
+            stats.appendChild(item);
+        });
+
+        label.append(title, stats);
 
         const chevron = document.createElement("span");
         chevron.className = "squad-chevron";
@@ -51,13 +78,14 @@ export function renderSquads(squads) {
         const playerGrid = document.createElement("div");
         playerGrid.className = "squad-player-grid";
 
-        if (squad.players.length === 0) {
+        if (players.length === 0) {
             const empty = document.createElement("p");
             empty.className = "squad-empty";
-            empty.textContent = "No players were selected for this squad.";
+            empty.textContent =
+                "No players were selected for this squad.";
             contentInner.appendChild(empty);
         } else {
-            squad.players.forEach(player => {
+            players.forEach(player => {
                 const card = document.createElement("article");
                 card.className = "player-card";
 
@@ -65,10 +93,12 @@ export function renderSquads(squads) {
                 name.textContent = player.name;
 
                 const details = document.createElement("p");
-                details.textContent = `${player.club} | ${player.totalPoints} points`;
+                details.textContent =
+                    `${player.club} | ${player.totalPoints} points`;
 
                 const price = document.createElement("p");
-                price.textContent = `£${player.price.toFixed(1)}m`;
+                price.textContent =
+                    `£${player.price.toFixed(1)}m`;
 
                 card.append(name, details, price);
                 playerGrid.appendChild(card);
@@ -80,8 +110,14 @@ export function renderSquads(squads) {
         content.appendChild(contentInner);
 
         button.addEventListener("click", () => {
-            const isExpanded = button.getAttribute("aria-expanded") === "true";
-            button.setAttribute("aria-expanded", String(!isExpanded));
+            const isExpanded =
+                button.getAttribute("aria-expanded") === "true";
+
+            button.setAttribute(
+                "aria-expanded",
+                String(!isExpanded)
+            );
+
             panel.classList.toggle("is-collapsed", isExpanded);
         });
 
@@ -89,3 +125,4 @@ export function renderSquads(squads) {
         container.appendChild(panel);
     });
 }
+

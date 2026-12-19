@@ -3,7 +3,7 @@ import { getAllPlayers } from "../fpl.js";
 
 const BUDGET = 100;
 const MAX_PLAYERS_PER_CLUB = 3;
-const BEAM_WIDTH = 1200;
+const BEAM_WIDTH = 3000;
 const SPEND_WEIGHT = 4;
 const UNUSED_BUDGET_PENALTY = 0.8;
 
@@ -30,7 +30,12 @@ const clubNames = {
     "Wolves": "Wol"
 };
 
-const positionSlots = [1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4];
+const positionSlots = [
+    1, 1,
+    2, 2, 2, 2, 2,
+    3, 3, 3, 3, 3,
+    4, 4, 4
+];
 
 function isEligible(player) {
     return player &&
@@ -45,18 +50,19 @@ function isEligible(player) {
 }
 
 function partialScore(state) {
-    // During the search, points and spend both contribute to the beam ranking.
     return state.points + SPEND_WEIGHT * state.spent;
 }
 
 function finalScore(state) {
-    // At the end, unused budget is penalized more strongly as it grows.
     const unused = BUDGET - state.spent;
-    return state.points - UNUSED_BUDGET_PENALTY * unused * unused;
+
+    return state.points -
+        UNUSED_BUDGET_PENALTY * unused * unused;
 }
 
 export function BuildTeamUAM() {
     const players = getAllPlayers().filter(isEligible);
+
     const byPosition = new Map();
 
     for (const position of [1, 2, 3, 4]) {
@@ -64,25 +70,81 @@ export function BuildTeamUAM() {
             position,
             players
                 .filter(player => player.position === position)
-                .sort((a, b) => (b.totalPoints + SPEND_WEIGHT * b.price) -
-                    (a.totalPoints + SPEND_WEIGHT * a.price))
+                .sort((a, b) =>
+                    (b.totalPoints + SPEND_WEIGHT * b.price) -
+                    (a.totalPoints + SPEND_WEIGHT * a.price)
+                )
         );
     }
 
-    let beam = [{ players: [], points: 0, spent: 0, clubCounts: {} }];
+    // Check that enough eligible players exist.
+    for (const position of [1, 2, 3, 4]) {
+        const required = positionSlots.filter(
+            slot => slot === position
+        ).length;
 
-    for (const position of positionSlots) {
-        const candidates = byPosition.get(position) ?? [];
+        if (byPosition.get(position).length < required) {
+            console.error(
+                `UAM: Not enough eligible players for position ${position}.`
+            );
+            return [];
+        }
+    }
+
+    // Calculate the cheapest possible cost of filling
+    // every remaining position.
+    const minimumRemainingCost = Array(positionSlots.length + 1).fill(0);
+
+    for (let i = positionSlots.length - 1; i >= 0; i--) {
+        const position = positionSlots[i];
+        const cheapest = byPosition.get(position)[
+            byPosition.get(position).length - 1
+        ];
+
+        const minimumPrice = Math.min(
+            ...byPosition.get(position).map(player => player.price)
+        );
+
+        minimumRemainingCost[i] =
+            minimumRemainingCost[i + 1] + minimumPrice;
+    }
+
+    let beam = [{
+        players: [],
+        points: 0,
+        spent: 0,
+        clubCounts: {}
+    }];
+
+    for (let i = 0; i < positionSlots.length; i++) {
+        const position = positionSlots[i];
+        const candidates = byPosition.get(position);
         const nextBeam = [];
 
         for (const state of beam) {
             for (const player of candidates) {
                 const club = clubNames[player.club];
-                if ((state.clubCounts[club] ?? 0) >= MAX_PLAYERS_PER_CLUB) continue;
-                if (state.spent + player.price > BUDGET + 1e-9) continue;
 
-                // The same player can only appear once in the squad.
-                if (state.players.some(selected => selected.id === player.id)) continue;
+                if (
+                    (state.clubCounts[club] ?? 0) >=
+                    MAX_PLAYERS_PER_CLUB
+                ) continue;
+
+                if (
+                    state.players.some(
+                        selected => selected.id === player.id
+                    )
+                ) continue;
+
+                const newSpent = state.spent + player.price;
+
+                // Keep enough money for the cheapest possible
+                // remaining players.
+                if (
+                    newSpent +
+                    minimumRemainingCost[i + 1] >
+                    BUDGET + 1e-9
+                ) continue;
 
                 const clubCounts = { ...state.clubCounts };
                 clubCounts[club] = (clubCounts[club] ?? 0) + 1;
@@ -90,18 +152,39 @@ export function BuildTeamUAM() {
                 nextBeam.push({
                     players: [...state.players, player],
                     points: state.points + player.totalPoints,
-                    spent: state.spent + player.price,
+                    spent: newSpent,
                     clubCounts
                 });
             }
         }
 
-        if (nextBeam.length === 0) return [];
+        if (nextBeam.length === 0) {
+            console.error(
+                `UAM: Could not complete the squad at position slot ${i + 1}.`
+            );
+            return [];
+        }
 
-        nextBeam.sort((a, b) => partialScore(b) - partialScore(a));
+        nextBeam.sort(
+            (a, b) => partialScore(b) - partialScore(a)
+        );
+
         beam = nextBeam.slice(0, BEAM_WIDTH);
     }
 
-    beam.sort((a, b) => finalScore(b) - finalScore(a));
-    return beam[0]?.players ?? [];
+    beam.sort(
+        (a, b) => finalScore(b) - finalScore(a)
+    );
+
+    const bestSquad = beam[0]?.players ?? [];
+
+    console.log(
+        "UAM squad:",
+        bestSquad.length,
+        "players. Cost: £",
+        bestSquad.reduce((sum, player) => sum + player.price, 0).toFixed(1),
+        "m"
+    );
+
+    return bestSquad;
 }

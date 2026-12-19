@@ -1,6 +1,4 @@
 // Use All Money (UAM): balances player points with using the £100m budget.
-import { getAllPlayers } from "../fpl.js";
-
 const BUDGET = 100;
 const MAX_PLAYERS_PER_CLUB = 3;
 const BEAM_WIDTH = 3000;
@@ -57,7 +55,10 @@ const allPlayers = getAllPlayers();
 console.log("UAM total players received:", allPlayers.length);
 console.log("UAM sample player data:", allPlayers.slice(0, 3));
 
-const players = getAllPlayers().filter(isEligible);
+const players = allPlayers.filter(isEligible);
+
+console.log("UAM received:", allPlayers.length);
+console.log("UAM eligible:", players.length);
 
 console.log("UAM eligible players by position:", {
     goalkeepers: players.filter(p => p.position === 1).length,
@@ -77,7 +78,7 @@ function finalScore(state) {
         UNUSED_BUDGET_PENALTY * unused * unused;
 }
 
-export function BuildTeamUAM() {
+export function BuildTeamUAM(allPlayers) {
     const players = getAllPlayers().filter(isEligible);
 
     const byPosition = new Map();

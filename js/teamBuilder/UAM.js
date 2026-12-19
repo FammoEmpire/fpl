@@ -41,11 +41,11 @@ function isEligible(player) {
         Number.isFinite(player.price) &&
         Number.isFinite(player.position) &&
         Number.isFinite(player.totalPoints) &&
+        player.position >= 1 &&
+        player.position <= 4 &&
 
-        // Goalkeepers can be backups with fewer appearances.
-        (player.position === 1 || player.gamesPlayed >= 4) &&
-
-        // Only reject players with explicitly poor availability.
+        // No minimum appearance requirement.
+        // Only exclude players explicitly marked as unlikely to play.
         (player.chanceOfPlaying == null ||
          player.chanceOfPlaying >= 74);
 }
@@ -63,6 +63,15 @@ function finalScore(state) {
 
 export function BuildTeamUAM(allPlayers) {
     const players = allPlayers.filter(isEligible);
+
+    console.log("UAM eligible players:", players.length);
+
+    console.log("UAM players by position:", {
+        goalkeepers: players.filter(p => p.position === 1).length,
+        defenders: players.filter(p => p.position === 2).length,
+        midfielders: players.filter(p => p.position === 3).length,
+        forwards: players.filter(p => p.position === 4).length
+    });
 
     console.log("UAM received:", allPlayers.length);
     console.log("UAM eligible:", players.length);

@@ -31,6 +31,9 @@ export function renderSquads(squads) {
         const budget = squad.budget ?? BUDGET;
         const players = squad.players ?? [];
 
+        const pointsKey = squad.pointsKey ?? "totalPoints";
+        const pointsLabel = squad.pointsLabel ?? "points";
+
         const spent = players.reduce(
             (total, player) => total + player.price, 0
         );
@@ -38,13 +41,14 @@ export function renderSquads(squads) {
         const remaining = budget - spent;
 
         const points = players.reduce(
-            (total, player) => total + player.totalPoints, 0
+            (total, player) => total + (Number(player[pointsKey]) || 0),
+            0
         );
 
         const playerCount = `${players.length}/15 players`;
         const costText = `£${spent.toFixed(1)}m spent`;
         const remainingText = `£${remaining.toFixed(1)}m remaining`;
-        const pointsText = `${points} points`;
+        const pointsText = `${points} ${pointsLabel}`;
 
         const statsItems = [
             playerCount,
@@ -93,8 +97,10 @@ export function renderSquads(squads) {
                 name.textContent = player.name;
 
                 const details = document.createElement("p");
+                const playerPoints = Number(player[pointsKey]) || 0;
+
                 details.textContent =
-                    `${player.club} | ${player.totalPoints} points`;
+                    `${player.club} | ${playerPoints} ${pointsLabel}`;
 
                 const price = document.createElement("p");
                 price.textContent =

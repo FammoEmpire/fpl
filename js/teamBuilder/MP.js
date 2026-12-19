@@ -1,17 +1,16 @@
-// Maximum Points (MP)
-// Finds the highest-total-points squad under the FPL rules.
+ // Maximum Points (MP)
+ // Searches for a high-points squad while respecting FPL rules.
 
-const BUDGET = 1000; // £100m, stored in tenths
-const MAX_PLAYERS_PER_CLUB = 3;
+const BUDGET = 1000; // £100m in tenths
+const MAX_PER_CLUB = 3;
+const BEAM_WIDTH = 1500;
 
-const POSITION_LIMITS = {
-    1: 2, // Goalkeepers
-    2: 5, // Defenders
-    3: 5, // Midfielders
-    4: 3  // Forwards
-};
-
-const REQUIRED_PLAYERS = 15;
+const positionSlots = [
+    1, 1,
+    2, 2, 2, 2, 2,
+    3, 3, 3, 3, 3,
+    4, 4, 4
+];
 
 function isEligible(player) {
     return player &&
@@ -25,197 +24,139 @@ function isEligible(player) {
          player.chanceOfPlaying >= 74);
 }
 
-// Generate every valid selection of up to three players
-// from one club. Equivalent selections are compressed.
-function getClubOptions(players) {
-    const options = new Map();
-
-    function saveSelection(selected, counts, cost, points) {
-        const key = `${counts[1]},${counts[2]},${counts[3]},${counts[4]},${cost}`;
-        const existing = options.get(key);
-
-        if (!existing || points > existing.points) {
-            options.set(key, {
-                counts: [...counts],
-                cost,
-                points,
-                players: [...selected]
-            });
-        }
-    }
-
-    function choose(start, selected, counts, cost, points) {
-        saveSelection(selected, counts, cost, points);
-
-        if (selected.length === MAX_PLAYERS_PER_CLUB) return;
-
-        for (let i = start; i < players.length; i++) {
-            const player = players[i];
-            const position = player.position;
-            const price = Math.round(player.price * 10);
-
-            if (counts[position] >= POSITION_LIMITS[position]) continue;
-
-            const newCost = cost + price;
-            if (newCost > BUDGET) continue;
-
-            counts[position]++;
-
-            selected.push(player);
-
-            choose(
-                i + 1,
-                selected,
-                counts,
-                newCost,
-                points + player.totalPoints
-            );
-
-            selected.pop();
-            counts[position]--;
-        }
-    }
-
-    choose(0, [], [0, 0, 0, 0, 0], 0, 0);
-
-    return [...options.values()];
-}
-
-function stateKey(counts, cost) {
-    return `${counts[1]},${counts[2]},${counts[3]},${counts[4]},${cost}`;
-}
-
 export function BuildTeamMP(allPlayers) {
-    const eligiblePlayers = allPlayers.filter(isEligible);
+    const players = allPlayers.filter(isEligible);
 
-    // Group eligible players by club.
-    const clubs = new Map();
+    const byPosition = new Map();
 
-    for (const player of eligiblePlayers) {
-        if (!clubs.has(player.club)) {
-            clubs.set(player.club, []);
-        }
-
-        clubs.get(player.club).push(player);
+    for (const position of [1, 2, 3, 4]) {
+        byPosition.set(
+            position,
+            players
+                .filter(p => p.position === position)
+                .sort((a, b) => b.totalPoints - a.totalPoints)
+        );
     }
 
-    const clubOptions = [...clubs.values()].map(getClubOptions);
+    // Check that enough players exist.
+    for (const position of [1, 2, 3, 4]) {
+        const required = positionSlots.filter(
+            p => p === position
+        ).length;
 
-    // Remaining player availability, used to discard impossible states.
-    const remaining = Array.from(
-        { length: clubOptions.length + 1 },
-        () => [0, 0, 0, 0, 0]
-    );
-
-    for (let i = clubOptions.length - 1; i >= 0; i--) {
-        remaining[i] = [...remaining[i + 1]];
-
-        const clubPlayers = [...clubs.values()][i];
-
-        for (const player of clubPlayers) {
-            remaining[i][player.position]++;
-        }
-    }
-
-    // Start with an empty squad.
-    let states = new Map();
-
-    states.set("0,0,0,0,0", {
-        counts: [0, 0, 0, 0, 0],
-        cost: 0,
-        points: 0,
-        players: []
-    });
-
-    // Process one club at a time.
-    for (let i = 0; i < clubOptions.length; i++) {
-        const nextStates = new Map();
-        const options = clubOptions[i];
-
-        for (const state of states.values()) {
-            for (const option of options) {
-                const counts = [0, 0, 0, 0, 0];
-
-                let valid = true;
-                let playerCount = 0;
-
-                for (let position = 1; position <= 4; position++) {
-                    counts[position] =
-                        state.counts[position] +
-                        option.counts[position];
-
-                    playerCount += counts[position];
-
-                    if (counts[position] > POSITION_LIMITS[position]) {
-                        valid = false;
-                        break;
-                    }
-
-                    // Check whether enough players remain to fill this position.
-                    if (
-                        counts[position] +
-                        remaining[i + 1][position] <
-                        POSITION_LIMITS[position]
-                    ) {
-                        valid = false;
-                        break;
-                    }
-                }
-
-                if (!valid || playerCount > REQUIRED_PLAYERS) continue;
-
-                const cost = state.cost + option.cost;
-                if (cost > BUDGET) continue;
-
-                const points = state.points + option.points;
-                const key = stateKey(counts, cost);
-                const existing = nextStates.get(key);
-
-                if (!existing || points > existing.points) {
-                    nextStates.set(key, {
-                        counts,
-                        cost,
-                        points,
-                        players: [...state.players, ...option.players]
-                    });
-                }
-            }
-        }
-
-        states = nextStates;
-
-        if (states.size === 0) {
-            console.error("MP: No valid squad could be completed.");
+        if (byPosition.get(position).length < required) {
+            console.error("MP: Not enough players for position", position);
             return [];
         }
     }
 
-    // Find the completed 15-player squad with the most points.
-    let bestSquad = null;
+    // Minimum possible cost for the remaining slots.
+    const cheapestRemaining = Array(16).fill(0);
 
-    for (const state of states.values()) {
-        if (state.players.length !== REQUIRED_PLAYERS) continue;
-
-        if (
-            !bestSquad ||
-            state.points > bestSquad.points ||
-            (
-                state.points === bestSquad.points &&
-                state.cost < bestSquad.cost
+    for (let i = 14; i >= 0; i--) {
+        const position = positionSlots[i];
+        const cheapest = Math.min(
+            ...byPosition.get(position).map(p =>
+                Math.round(p.price * 10)
             )
-        ) {
-            bestSquad = state;
+        );
+
+        cheapestRemaining[i] =
+            cheapestRemaining[i + 1] + cheapest;
+    }
+
+    // Optimistic points estimate for remaining slots.
+    const maxRemainingPoints = Array(16).fill(0);
+
+    for (let i = 14; i >= 0; i--) {
+        const position = positionSlots[i];
+        const best = byPosition.get(position)[0].totalPoints;
+
+        maxRemainingPoints[i] =
+            maxRemainingPoints[i + 1] + best;
+    }
+
+    let beam = [{
+        players: [],
+        points: 0,
+        cost: 0,
+        clubCounts: {}
+    }];
+
+    for (let i = 0; i < positionSlots.length; i++) {
+        const position = positionSlots[i];
+        const candidates = byPosition.get(position);
+        const nextBeam = [];
+
+        for (const state of beam) {
+            for (const player of candidates) {
+                const club = player.club;
+
+                if ((state.clubCounts[club] ?? 0) >= MAX_PER_CLUB) {
+                    continue;
+                }
+
+                if (state.players.some(p => p.id === player.id)) {
+                    continue;
+                }
+
+                const playerCost = Math.round(player.price * 10);
+                const newCost = state.cost + playerCost;
+
+                if (newCost > BUDGET) continue;
+
+                if (
+                    newCost + cheapestRemaining[i + 1] >
+                    BUDGET
+                ) continue;
+
+                const clubCounts = { ...state.clubCounts };
+                clubCounts[club] = (clubCounts[club] ?? 0) + 1;
+
+                nextBeam.push({
+                    players: [...state.players, player],
+                    points: state.points + player.totalPoints,
+                    cost: newCost,
+                    clubCounts
+                });
+            }
         }
+
+        if (nextBeam.length === 0) {
+            console.error("MP: Could not complete the squad.");
+            return [];
+        }
+
+        // Rank by current points plus an optimistic estimate
+        // of the points still available.
+        nextBeam.sort((a, b) => {
+            const scoreA = a.points + maxRemainingPoints[i + 1];
+            const scoreB = b.points + maxRemainingPoints[i + 1];
+
+            return scoreB - scoreA;
+        });
+
+        beam = nextBeam.slice(0, BEAM_WIDTH);
     }
 
-    if (!bestSquad) {
-        console.error("MP: No valid 15-player squad found.");
-        return [];
-    }
+    beam.sort((a, b) =>
+        b.points - a.points || a.cost - b.cost
+    );
 
-    console.log("MP selected:", bestSquad.players.length);
-    console.log("MP total points:", bestSquad.points);
-    console.log("MP cost: £" + (bestSquad.cost / 10).toFixed(1) + "m");
+    const bestSquad = beam[0]?.players ?? [];
 
-    return bestSquad.players;
+    console.log("MP selected:", bestSquad.length);
+    console.log(
+        "MP total points:",
+        bestSquad.reduce((sum, p) => sum + p.totalPoints, 0)
+    );
+    console.log(
+        "MP cost: £",
+        (bestSquad.reduce(
+            (sum, p) => sum + Math.round(p.price * 10), 0
+        ) / 10).toFixed(1),
+        "m"
+    );
+
+    return bestSquad;
 }

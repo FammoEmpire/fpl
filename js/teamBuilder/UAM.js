@@ -43,7 +43,11 @@ function isEligible(player) {
         Number.isFinite(player.price) &&
         Number.isFinite(player.position) &&
         Number.isFinite(player.totalPoints) &&
-        player.gamesPlayed >= 4 &&
+
+        // Goalkeepers can be backups with fewer appearances.
+        (player.position === 1 || player.gamesPlayed >= 4) &&
+
+        // Only reject players with explicitly poor availability.
         (player.chanceOfPlaying == null ||
          player.chanceOfPlaying >= 74);
 }

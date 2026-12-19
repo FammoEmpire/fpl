@@ -44,9 +44,8 @@ function isEligible(player) {
         Number.isFinite(player.position) &&
         Number.isFinite(player.totalPoints) &&
         player.gamesPlayed >= 4 &&
-        player.chanceOfPlaying != null &&
-        player.chanceOfPlaying >= 74 &&
-        clubNames[player.club] != null;
+        (player.chanceOfPlaying == null ||
+         player.chanceOfPlaying >= 74);
 }
 
 function partialScore(state) {
@@ -123,7 +122,7 @@ export function BuildTeamUAM() {
 
         for (const state of beam) {
             for (const player of candidates) {
-                const club = clubNames[player.club];
+                const club = player.club;
 
                 if (
                     (state.clubCounts[club] ?? 0) >=

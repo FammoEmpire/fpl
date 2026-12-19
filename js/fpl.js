@@ -36,6 +36,74 @@ function normaliseClubName(name) {
     return aliases[key] ?? name;
 }
 
+
+async function loadLastThreeGameweekPoints(events) {
+    const recentEvents = [...events]
+        .filter(event => event.finished)
+        .sort((a, b) => b.id - a.id)
+        .slice(0, 3)
+        .sort((a, b) => a.id - b.id);
+
+    for (const player of Object.values(playerMap)) {
+        player.last3Points = 0;
+        player.last3Gameweeks = recentEvents.map(event => event.id);
+    }
+
+    if (recentEvents.length === 0) {
+        console.warn("L3MP: No completed gameweeks available.");
+        return;
+    }
+
+    const results = await Promise.allSettled(
+        recentEvents.map(async event => {
+            const response = await fetch(
+                `${BASE_URL}/event/${event.id}/live/`,
+                { credentials: "omit" }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    `Could not load gameweek ${event.id}: ${response.status}`
+                );
+            }
+
+            return {
+                eventId: event.id,
+                data: await response.json()
+            };
+        })
+    );
+
+    results.forEach((result, index) => {
+        if (result.status !== "fulfilled") {
+            console.warn(
+                `L3MP: Could not load GW ${recentEvents[index].id}.`,
+                result.reason
+            );
+            return;
+        }
+
+        const { eventId, data } = result.value;
+
+        for (const element of data.elements ?? []) {
+            const player = playerMap[element.id];
+            if (!player) continue;
+
+            const points = Number(element.stats?.total_points ?? 0);
+
+            player.last3Points += Number.isFinite(points) ? points : 0;
+        }
+
+        console.log(`L3MP: Loaded GW ${eventId}`);
+    });
+
+    console.log(
+        "L3MP gameweeks:",
+        recentEvents.map(event => event.id)
+    );
+}
+
+
 function collectStandingsEntries(node, result = []) {
     if (!node || typeof node !== "object") return result;
 

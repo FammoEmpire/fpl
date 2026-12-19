@@ -61,10 +61,10 @@ function finalScore(state) {
         UNUSED_BUDGET_PENALTY * unused * unused;
 }
 
-export function BuildTeamUAM(getAllPlayers) {
-    const players = getAllPlayers().filter(isEligible);
+export function BuildTeamUAM(allPlayers) {
+    const players = allPlayers.filter(isEligible);
 
-    console.log("UAM received:", getAllPlayers.length);
+    console.log("UAM received:", allPlayers.length);
     console.log("UAM eligible:", players.length);
 
     const byPosition = new Map();

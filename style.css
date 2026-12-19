@@ -4,10 +4,10 @@
 
 body {
     font-family: Arial, sans-serif;
-    background: #f4f4f4;
+    background: #06295e;
     padding: 30px;
     margin: 0;
-    color: #20242a;
+    color: #101114;
 }
 
 h1 {
@@ -23,7 +23,7 @@ h1 {
 
 /* One independently expandable section per generated squad. */
 .squad-panel {
-    background: #fff;
+    background: #06107d;
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -33,7 +33,7 @@ h1 {
     width: 100%;
     border: 0;
     padding: 18px 22px;
-    background: #fff;
+    background: #06107d;
     color: inherit;
     display: flex;
     align-items: center;
@@ -47,11 +47,11 @@ h1 {
 }
 
 .squad-toggle:hover {
-    background: #f8fafc;
+    background: #1e2682;
 }
 
 .squad-toggle:focus-visible {
-    outline: 3px solid #3786d8;
+    outline: 3px solid #000;
     outline-offset: -3px;
 }
 
@@ -63,7 +63,7 @@ h1 {
 }
 
 .squad-count {
-    color: #707782;
+    color: #1d2024;
     font-size: 0.85rem;
     font-weight: 400;
 }
@@ -102,10 +102,10 @@ h1 {
 }
 
 .player-card {
-    background: #f7f8fa;
+    background: #232b82;
     padding: 16px;
     border-radius: 10px;
-    border: 1px solid #e8ebef;
+    border: 1px solid #080712;
 }
 
 .player-card h3 {
@@ -115,13 +115,13 @@ h1 {
 
 .player-card p {
     margin: 5px 0 0;
-    color: #626b76;
+    color: #252a30;
     font-size: 0.9rem;
 }
 
 .squad-empty {
     padding: 0 22px 18px;
-    color: #707782;
+    color: #232b82;
 }
 
 @media (prefers-reduced-motion: reduce) {

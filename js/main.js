@@ -16,7 +16,7 @@ async function init() {
         const hpfPlayers = BuildTeamHPF();
         console.log("HPF selected:", hpfPlayers.length);
 
-        const uamPlayers = BuildTeamUAM();
+        const uamPlayers = BuildTeamUAM(getAllPlayers());
         console.log("UAM selected:", uamPlayers.length);
 
         const squads = [

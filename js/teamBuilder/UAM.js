@@ -50,23 +50,6 @@ function isEligible(player) {
          player.chanceOfPlaying >= 74);
 }
 
-const allPlayers = getAllPlayers();
-
-console.log("UAM total players received:", allPlayers.length);
-console.log("UAM sample player data:", allPlayers.slice(0, 3));
-
-const players = allPlayers.filter(isEligible);
-
-console.log("UAM received:", allPlayers.length);
-console.log("UAM eligible:", players.length);
-
-console.log("UAM eligible players by position:", {
-    goalkeepers: players.filter(p => p.position === 1).length,
-    defenders: players.filter(p => p.position === 2).length,
-    midfielders: players.filter(p => p.position === 3).length,
-    forwards: players.filter(p => p.position === 4).length
-});
-
 function partialScore(state) {
     return state.points + SPEND_WEIGHT * state.spent;
 }
